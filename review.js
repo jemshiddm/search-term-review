@@ -26,9 +26,23 @@ Total: Ad schedules,,22,AED,84,3
 Total: Campaign,,22,AED,84,3`;
   function decode(buffer) {
     const u = new Uint8Array(buffer);
-    const enc = u[0]===255 && u[1]===254 ? 'utf-16le' :
+    if(u[0]===80 && u[1]===75 && u[2]===3 && u[3]===4)
+      throw Error('This looks like a ZIP or spreadsheet. Extract the CSV or save the sheet as CSV UTF-8.');
+    let enc = u[0]===255 && u[1]===254 ? 'utf-16le' :
       u[0]===254 && u[1]===255 ? 'utf-16be' : 'utf-8';
-    return new TextDecoder(enc,{fatal:true}).decode(buffer);
+    // Some spreadsheet editors save UTF-16 text without a byte order mark.
+    if(enc==='utf-8'){
+      let even=0,odd=0;
+      const pairs=Math.min(256,Math.floor(u.length/2));
+      for(let i=0;i<pairs;i++){
+        if(!u[i*2]) even++;
+        if(!u[i*2+1]) odd++;
+      }
+      if(odd>=8 && odd>pairs/3 && odd>even*4) enc='utf-16le';
+      if(even>=8 && even>pairs/3 && even>odd*4) enc='utf-16be';
+    }
+    try { return new TextDecoder(enc,{fatal:true}).decode(u); }
+    catch { throw Error('Unreadable text encoding. Save as CSV UTF-8 or paste the table below.'); }
   }
   function parse(text, delimiter) {
     const rows = [];
@@ -60,22 +74,32 @@ Total: Campaign,,22,AED,84,3`;
   }
   // Identify the report by its dimension column, not by the filename or title.
   function heading(value) {
-    const key=value.trim().toLowerCase().replace(/\s+/g,' ');
+    const key=value.normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g,'')
+      .trim().toLowerCase().replace(/\s+/g,' ').replace(/&amp;/g,'&');
     if(key==='search terms') return 'search term';
-    if(/^day\s*(?:&|and)\s*time$/.test(key)) return 'day & time';
+    if(key==='ad schedule' || /^day\s*(?:&|and|\/)\s*time(?: \(account time zone\))?$/.test(key)) return 'day & time';
     return key;
   }
-  function readTable(text) {
+  function readTable(text,allowUnwrap=true) {
+    if(!text.trim()) throw Error('This report is empty. Download it again or paste a table with headings.');
     const dimensions=['search term','day & time'];
-    for (const line of text.split(/\r\n|\n|\r/,100)) {
-      if(!/search\s+terms?|day\s*(?:&|and)\s*time/i.test(line)) continue;
+    const lines=text.split(/\r\n|\n|\r/,100);
+    let detected='',wrapped=false;
+    for (const line of lines) {
+      if(!/click|cost|conv|day|search|schedule/i.test(line)) continue;
       for (const delimiter of [',','\t',';']) {
         if(!line.includes(delimiter)) continue;
         let fields;
         try { fields=parse(line,delimiter)[0]?.map(heading); }
         catch { continue; }
-        if(!fields || !fields.some(k=>dimensions.includes(k)) ||
-            !fields.some(k=>['clicks','cost','conversions'].includes(k))) continue;
+        if(!fields) continue;
+        if(fields.length===1 && line.trim().startsWith('"') && fields[0].includes('clicks')) wrapped=true;
+        if(!fields.some(k=>['clicks','cost','conversions'].includes(k))) continue;
+        if(!fields.some(k=>dimensions.includes(k))){
+          if(fields.includes('keyword') || fields.includes('search keyword')) detected='Keyword';
+          else if(fields.includes('campaign')) detected='Campaign';
+          continue;
+        }
         const rows=parse(text,delimiter);
         const header=rows.findIndex(row=>row.length===fields.length &&
           row.every((value,index)=>heading(value)===fields[index]));
@@ -88,7 +112,17 @@ Total: Campaign,,22,AED,84,3`;
         return {rows,header,keys:fields,dimension:found[0]};
       }
     }
-    throw Error('Open a Google Ads Search terms or Ad schedule CSV. Include Search term or Day & time, plus Clicks, Cost and Conversions.');
+    // A one-column spreadsheet export can wrap every original CSV record in quotes.
+    if(allowUnwrap && wrapped){
+      for(const delimiter of [',','\t',';']){
+        let rows;
+        try { rows=parse(text,delimiter); } catch { continue; }
+        if(rows.length && rows.every(r=>r.length===1))
+          return readTable(rows.map(r=>r[0]).join('\n'),false);
+      }
+    }
+    if(detected) throw Error('Found '+detected+' data without Search term or Day & time. Download the Search terms or Ad schedule report.');
+    throw Error('No matching header found. Paste the table starting with Search term or Day & time and include Clicks, Cost and Conversions.');
   }
   function analyze(text) {
     const {rows,header,keys,dimension}=readTable(text.replace(/^\uFEFF/,''));

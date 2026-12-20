@@ -7,6 +7,7 @@ let data, view, limit, page=0, request=0;
 const pageSize=25;
 function display(text,name){
   data=Review.analyze(text);
+  pastePanel(false);
   el('error').hidden=true;
   el('filter').value=el('query').value='';
   const schedule=data.kind==='schedule';
@@ -96,6 +97,30 @@ el('export').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download=data.kind==='schedule'?'reviewed-schedule.csv':'reviewed-terms.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
+function pastePanel(open){
+  el('pastePanel').hidden=!open;
+  el('pasteToggle').setAttribute('aria-expanded',String(open));
+  if(!open) el('pasted').value='';
+}
+function importProblem(name,error){
+  show('error','Could not import '+name+'. '+error.message+' The results below still show the previous report.');
+  el('error').hidden=false;
+  pastePanel(true);
+}
+el('pasteToggle').onclick=()=>{
+  request++;
+  pastePanel(true);
+  el('pasted').focus();
+};
+el('cancelPaste').onclick=()=>pastePanel(false);
+el('loadPaste').onclick=()=>{
+  request++;
+  try{
+    const text=el('pasted').value;
+    if(new Blob([text]).size>10*1024*1024) throw Error('Paste a table under 10 MB.');
+    display(text,'Pasted table');
+  }catch(error){importProblem('pasted table',error);}
+};
 el('open').onclick=()=>el('file').click();
 el('file').onchange=async()=>{
   const file=el('file').files[0]; if(!file)return;
@@ -107,8 +132,7 @@ el('file').onchange=async()=>{
     if(request===id)display(text,file.name);
   }catch(e){
     if(request!==id)return;
-    show('error','Import failed. '+e.message+' The previous view is still shown.');
-    el('error').hidden=false;
+    importProblem(file.name+' ('+file.size+' bytes)',e);
   }
 };
 el('reset').onclick=()=>{request++;display(Review.demo,'DEMO  /  Fictional data');};

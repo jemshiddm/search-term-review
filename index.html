@@ -24,13 +24,20 @@ details{margin-bottom:45px}summary{cursor:pointer;font-weight:600}details p{marg
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}article{padding:14px}.intro{padding-top:22px}th,td{padding:10px}.controls{padding:14px}header span{font-size:12px}.flex{gap:8px}}
 a{color:#006651;font-weight:650}footer{margin:0 0 32px;border-top:1px solid #ccd4cf;padding-top:16px}footer p{font-size:14px;margin-top:6px}
 .Incomplete{color:#90294a;background:#fbe9ed}#issues{margin:10px 0 16px}#records{max-height:180px;overflow:auto}
+#pastePanel{padding:16px;margin:12px 0}#pastePanel textarea{width:100%;padding:12px;border:1px solid #afc6bf;border-radius:8px;margin:10px 0;font:14px/1.5 monospace;resize:vertical}#pastePanel label{font-weight:650}#error{overflow-wrap:anywhere}
 </style>
 <header><div><strong><svg width="27" height="27" viewBox="0 0 27 27" aria-hidden="true"><rect width="27" height="27" rx="7" fill="#96e7c2"/><path d="M6 18l6-6 4 3 6-8m-6 0h6v6" fill="none" stroke="#143f3d" stroke-width="2.5"/></svg>Search Term Review</strong><span>Offline · Files stay on this device</span></div></header>
 <main>
 <div class="intro flex"><div><h1>Where did the spend go?</h1><p>Open a Google Ads Search terms or Ad schedule CSV to review spend and conversions.</p></div>
-<div class="flex"><button id="reset">Search demo</button><button id="scheduleDemo">Schedule demo</button><button class="primary" id="open">Open report</button><input type="file" hidden id="file" accept=".csv,.tsv,.txt"></div></div>
+<div class="flex"><button id="reset">Search demo</button><button id="scheduleDemo">Schedule demo</button><button id="pasteToggle" aria-controls="pastePanel" aria-expanded="false">Paste table</button><button class="primary" id="open">Open report</button><input type="file" hidden id="file" accept=".csv,.tsv,.txt"></div></div>
 <noscript>Enable JavaScript to read reports locally.</noscript>
 <p role="alert" id="error" hidden></p>
+<section id="pastePanel" hidden>
+<label for="pasted">Paste your report from Excel or Google Sheets</label>
+<p>Copy the column headings and data rows together. Include Day &amp; time or Search term, plus Clicks, Cost and Conversions. Your data stays in this browser.</p>
+<textarea id="pasted" rows="5" spellcheck="false" autocomplete="off" placeholder="Paste your table here"></textarea>
+<div class="flex"><button class="primary" id="loadPaste">Import table</button><button id="cancelPaste">Cancel</button></div>
+</section>
 <div class="source" id="source"></div>
 <div class="grid">
 <article><small>Spend to review</small><b id="priority"></b><small id="flagged"></small></article>
@@ -57,9 +64,9 @@ a{color:#006651;font-weight:650}footer{margin:0 0 32px;border-top:1px solid #ccd
 <p>Incomplete groups have missing or invalid data. Correct the source and reimport to review those groups. Review means positive spend at or above your minimum with zero recorded conversions. The minimum starts at 20 for searches and 0 for schedules in your report currency. A schedule slot with few clicks may need more data before you change bids. Monitor means lower spend or clicks only. Converted includes fractional conversions. No activity means no spend, clicks or conversions.</p>
 <p>Check intent, conversion delay and actual calls or messages before changing a campaign. A conversion may represent a click rather than a sale. The app never edits ads. Search and status filters affect the table and export only. Files downloaded to your computer may contain private data.</p>
 </details>
-<footer><strong>Search Term Review · 0.3.0</strong>
-<p>Did the demo match what you expected? <a rel="noreferrer noopener" target="_blank" href="https://github.com/jemshiddm/search-term-review/issues/new?title=Feedback%20on%20v0.3.0&amp;body=Use%20fictional%20examples%20only.%20GitHub%20issues%20are%20public.%0A%0ABrowser%3A%20%0ASteps%3A%20%0AExpected%3A%20%0AObserved%3A%20%0ASuggested%20change%3A%20">Share feedback on GitHub ↗</a></p>
+<footer><strong>Search Term Review · 0.3.1</strong>
+<p>Did the demo match what you expected? <a rel="noreferrer noopener" target="_blank" href="https://github.com/jemshiddm/search-term-review/issues/new?title=Feedback%20on%20v0.3.1&amp;body=Use%20fictional%20examples%20only.%20GitHub%20issues%20are%20public.%0A%0ABrowser%3A%20%0ASteps%3A%20%0AExpected%3A%20%0AObserved%3A%20%0ASuggested%20change%3A%20">Share feedback on GitHub ↗</a></p>
 <p>This opens a public issue form. No report data is attached. Use fictional examples and leave out names, screenshots and client reports.</p></footer>
 </main>
-<script src="review.js?v=0.3.0"></script><script src="app.js?v=0.3.0"></script>
+<script src="review.js?v=0.3.1"></script><script src="app.js?v=0.3.1"></script>
 </html>

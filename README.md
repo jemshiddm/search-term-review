@@ -31,6 +31,12 @@ The parser, grouping rules and CSV export live in review.js. The browser interfa
 
 Independent project. No affiliation with Google. MIT license.
 
+## Import troubleshooting in 0.3.1
+
+Use **Open report** for CSV and TSV files. The importer recognizes invisible formatting marks in headings, several Day & time labels, UTF-16 files without a byte order mark and single-column re-exports that wrap each record in quotes.
+
+If a file fails, choose **Paste table**. Copy the header and data cells from your spreadsheet, paste them into the box and choose **Import table**. Confirm the source line changes to Pasted table. A failed import leaves the previous results visible with a warning. If Google Ads exported an archive, extract the report first.
+
 ## Ad schedules in 0.3.0
 
 Choose **Schedule demo** or import an English Google Ads Ad schedule CSV. The **Day & time** column switches the table to time slots. Repeated slots are grouped within each campaign and ad group. The minimum spend starts at zero so every slot with positive spend and zero recorded conversions is visible under Review. Consider sample size and reporting delays before acting.
