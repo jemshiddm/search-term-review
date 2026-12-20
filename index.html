@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Search Term Review | Google Ads CSV</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#142f31;font:15px/1.5 system-ui,sans-serif}
+main,header>div{width:min(1120px,92%);margin:auto}header{background:#102e30;color:white}
+header>div,.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+header>div{padding:18px 0}header strong{font-size:18px;letter-spacing:-.5px}header span{color:#a4ead7;font-size:13px}
+svg{vertical-align:middle;margin-right:9px}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.045em;line-height:1.12;margin:0 0 10px}
+p{margin:0;color:#51686a}.intro{padding:35px 0 24px}button,input,select{font:inherit;color:inherit;border:1px solid #c5d1cd;background:white;border-radius:8px;padding:10px 13px;max-width:100%}
+button{cursor:pointer;font-weight:600}button:hover{background:#e2efe9}button.primary{background:#056855;color:#fff;border-color:#056855}button.primary:hover{background:#094d44}
+:focus-visible{outline:3px solid #d77c18;outline-offset:2px}.source{font-size:13px;font-weight:650;color:#436263;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+article,section{background:#fff;border:1px solid #dce5df;border-radius:14px;min-width:0}article{padding:20px}article b{display:block;font-size:clamp(20px,2.4vw,30px);letter-spacing:-.04em;overflow-wrap:anywhere}article:first-child{background:#143f3d;color:white}article:first-child small{color:#baead9}small{color:#51686a;font-size:13px}
+#coverage{font-size:14px;padding:4px 0}#bar{display:flex;background:#d3deda;border-radius:4px;height:7px;margin:7px 0 10px;overflow:hidden}#share{background:#07836c}
+#notice,#error{background:#fff4db;color:#704709;border-radius:10px;padding:12px 16px;margin:12px 0}#error{color:#872c18;background:#ffe6e2}
+section{overflow:hidden;margin:20px 0}h2{margin:0;font-size:20px;letter-spacing:-.025em}.controls{padding:18px 20px;display:flex;align-items:end;flex-wrap:wrap;gap:12px}.controls label{font-size:13px;font-weight:600;display:grid;gap:5px;max-width:100%}.controls input,.controls select{font-size:14px;font-weight:400;width:100%}#limit{width:120px}.grow{flex:1;min-width:160px}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:13px 20px;border-bottom:1px solid #e6ece8;white-space:nowrap}th{color:#536768;font-size:12px;background:#f5f8f6}td:first-child,th:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:170px}td small{display:block;font-size:12px}td span{display:inline-block;border-radius:20px;background:#eff2f3;font-size:12px;padding:4px 10px;font-weight:600}.Review{background:#fff0d4;color:#885707}.Converted{background:#d9f5e9;color:#075c44}.Monitor{background:#e9f1ff;color:#365583}
+details{margin-bottom:45px}summary{cursor:pointer;font-weight:600}details p{margin-top:10px}.foot{padding:13px 20px;font-size:13px;color:#536768}button:disabled{opacity:.4;cursor:default}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}article{padding:14px}.intro{padding-top:22px}th,td{padding:10px}.controls{padding:14px}header span{font-size:12px}.flex{gap:8px}}
+</style>
+<header><div><strong><svg width="27" height="27" viewBox="0 0 27 27" aria-hidden="true"><rect width="27" height="27" rx="7" fill="#96e7c2"/><path d="M6 18l6-6 4 3 6-8m-6 0h6v6" fill="none" stroke="#143f3d" stroke-width="2.5"/></svg>Search Term Review</strong><span>Offline · Files stay on this device</span></div></header>
+<main>
+<div class="intro flex"><div><h1>Where did the spend go?</h1><p>Review Google Ads searches with spend and no recorded conversions.</p></div>
+<div class="flex"><button id="reset">Try demo</button><button class="primary" id="open">Open report</button><input type="file" hidden id="file" accept=".csv,.tsv,.txt"></div></div>
+<noscript>Enable JavaScript to read reports locally.</noscript>
+<p role="alert" id="error" hidden></p>
+<div class="source" id="source"></div>
+<div class="grid">
+<article><small>Spend to review</small><b id="priority"></b><small id="flagged"></small></article>
+<article><small>Named term spend</small><b id="cost"></b><small id="named"></small></article>
+<article><small>Named term clicks</small><b id="clicks"></b><small>Across all named terms</small></article>
+<article><small>Recorded conversions</small><b id="conv"></b><small>Across all named terms</small></article>
+</div>
+<div id="coverage"><div id="caption"></div><div id="bar"><div id="share"></div></div></div>
+<p id="notice" hidden></p>
+<section>
+<div class="flex" style="padding:18px 20px 0"><h2>Search terms</h2><button id="export">Export view ↓</button></div>
+<div class="controls">
+<label class="grow">Find a term or group<input id="query" type="search" placeholder="Search this report"></label>
+<label>Status<select id="filter"><option value="">All terms</option><option>Review</option><option>Monitor</option><option>Converted</option><option>No activity</option></select></label>
+<label>Minimum spend<input type="number" min="0" step="any" id="limit" value="20"></label>
+</div>
+<div style="overflow:auto" tabindex="0" role="region" aria-label="Search term results">
+<table><thead><tr><th>Search term</th><th>Clicks</th><th>Cost</th><th>Conversions</th><th>Status</th></tr></thead><tbody id="body"></tbody></table></div>
+<div class="flex foot"><span id="count" aria-live="polite"></span><div><button id="prev">Previous</button> <button id="next">Next</button></div></div>
+</section>
+<details><summary>How to read the results and import your data</summary>
+<p>Choose an English Google Ads search terms CSV or TSV with Search term, Clicks, Cost and Conversions. Use decimal points and a single currency. The app combines identical terms within the same campaign and ad group when those columns are present.</p>
+<p>Review means positive spend at or above your minimum with zero recorded conversions. The default 20 is an example in the report currency. Monitor means lower spend or clicks only. Converted includes fractional conversions. No activity means no spend, clicks or conversions.</p>
+<p>Check intent, conversion delay and actual calls or messages before changing a campaign. A conversion may represent a click rather than a sale. The app never edits ads. Search and status filters affect the table and export only. Files downloaded to your computer may contain private data.</p>
+</details>
+</main>
+<script src="review.js"></script><script src="app.js"></script>
+</html>
