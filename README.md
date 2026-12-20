@@ -1,18 +1,18 @@
 # Search Term Review
 
-An offline tool for Google Ads search terms. See which queries deserve a closer look, how much of the spend is visible, and which rows have missing data. Designed for local service teams that compare ad reports with calls and messages.
+[Open the live tool](https://jemshiddm.github.io/search-term-review/) or run it offline. Review Google Ads search terms and ad schedules. See which queries deserve a closer look, how much of the spend is visible, and which rows have missing data. Designed for local service teams that compare ad reports with calls and messages.
 
 ## Try it in two minutes
 
 1. Download the source ZIP, extract all files and open **index.html** in a modern desktop browser. Keep both JavaScript files beside it. No installation, account, API key or server is required.
 2. Start with the fictional example. Select **Review**. With the example minimum of AED 20, two groups appear with AED 79 in combined spend. One term occurs twice in the input. Its AED 42 and AED 3 are combined.
-3. Choose **Open report** to read one unsegmented search terms CSV or TSV. Compare the named spend with the search terms subtotal. Check any warnings before making decisions.
+3. Choose **Open report** to read one unsegmented Search terms or Ad schedule CSV or TSV. Compare the named spend with the search terms subtotal. Check any warnings before making decisions.
 4. Set a minimum spend appropriate for your report. Search by term, campaign or ad group. **Export view** saves all filtered results, including later pages. Summary cards always cover the whole imported report.
 5. Verify conversion reporting, actual enquiries, search intent and conversion delays before changing campaigns. A review flag is a prompt to investigate. It does not establish waste. No changes are sent to Google Ads.
 
 ## Data contract
 
-Use English headings, a decimal point, and one currency. Required fields are Search term, Clicks, Cost and Conversions. Optional fields are Campaign, Ad group and Currency code. UTF-8 and BOM-marked UTF-16 files up to 10 MiB are supported. Use a comma, tab or semicolon separator. Quote fields containing separators. The example is in sample.csv.
+Use English headings, a decimal point, and one currency. Include Clicks, Cost, Conversions and exactly one grouping column, either Search term or Day & time. Optional fields are Campaign, Ad group and Currency code. UTF-8 and BOM-marked UTF-16 files up to 10 MiB are supported. Use a comma, tab or semicolon separator. Quote fields containing separators. The example is in sample.csv.
 
 - Costs and conversions must be nonnegative numbers. Clicks must be whole numbers. Invalid rows are counted and omitted. Check the original file for missing values. Displayed spend rounds to two decimal places.
 - Terms are trimmed and compared case-insensitively within each campaign and ad group. Missing grouping columns combine terms across the missing dimension. Overlapping rows can double-count spend. Use one unsegmented export.
@@ -30,6 +30,14 @@ To report an issue, include the browser, a tiny fictional CSV, the expected outc
 The parser, grouping rules and CSV export live in review.js. The browser interface is in index.html and app.js. Suggested contributions include additional language headers and support for decimal-comma exports with explicit locale selection.
 
 Independent project. No affiliation with Google. MIT license.
+
+## Ad schedules in 0.3.0
+
+Choose **Schedule demo** or import an English Google Ads Ad schedule CSV. The **Day & time** column switches the table to time slots. Repeated slots are grouped within each campaign and ad group. The minimum spend starts at zero so every slot with positive spend and zero recorded conversions is visible under Review. Consider sample size and reporting delays before acting.
+
+- Schedule and campaign totals are excluded from calculations. The schedule subtotal is checked against spend in the accepted rows.
+- Cost per conversion uses total accepted spend divided by total recorded conversions. It is unavailable when conversions are zero.
+- **Export view** preserves the Day & time heading in the filtered CSV. The example schedule is fictional. Select **Search demo** to switch back.
 
 ## Changes in 0.2.0
 

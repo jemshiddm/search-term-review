@@ -53,3 +53,40 @@ test('a partial export retains its warning when reimported',()=>{
   const d=analyze(header+'repair,2,36,0\nrepair,1,10,--');
   assert.equal(status(analyze(csv(d.terms,20,'AED')).terms[0],20),'Incomplete');
 });
+const schedule = [
+  'Ad schedule report','"Example period, fictional data"',
+  'Day & time,Bid adj.,Clicks,Impr.,Currency code,Cost,Conversions',
+  '"Mondays, 2:00 PM - 4:00 PM", --,5,32,AED,13.25,0',
+  '"Fridays, 4:00 PM - 6:00 PM", --,7,62,AED,21.75,1',
+  'Total: Ad schedules,,12,94,AED,35,1',
+  'Total: Campaign,,12,94,AED,35,1'
+].join('\r\n');
+test('schedule import excludes both totals and preserves quoted slots',()=>{
+  const d=analyze(schedule);
+  assert.deepEqual([d.kind,d.count,d.spend,d.clicks,d.conv,d.total,d.other,d.summary],
+    ['schedule',2,35,12,1,35,null,2]);
+  assert.equal(d.terms[1].term,'Mondays, 2:00 PM - 4:00 PM');
+  assert.equal(status(d.terms[1],0),'Review');
+  assert.equal(status(d.terms[0],0),'Converted');
+});
+test('filtered export round trips as a schedule',()=>{
+  const d=analyze(schedule);
+  const out=csv(d.terms.slice(1),0,d.currency,d.kind);
+  assert.ok(out.includes('"Day & time"'));
+  assert.equal(analyze(out).kind,'schedule');
+  assert.equal(analyze(out).spend,13.25);
+});
+test('time slots stay distinct across campaigns',()=>{
+  const data=analyze('Day and time;Campaign;Clicks;Cost;Conversions\nMon;A;1;7;0\nMon;B;2;8;1');
+  assert.equal(data.terms.length,2);
+  assert.equal(data.kind,'schedule');
+});
+test('allow header variations and ignore report titles',()=>{
+  const d=analyze('Search terms\nSearch  terms\tClicks\tCost\tConversions\nshoes\t3\t9\t0');
+  assert.deepEqual([d.kind,d.spend],['search',9]);
+});
+test('reject unrelated reports, missing metrics and repeated schedule totals',()=>{
+  assert.throws(()=>analyze('Campaign,Clicks,Cost,Conversions\nA,5,12,0'),/Day & time/);
+  assert.throws(()=>analyze('Day & time,Clicks,Cost\nMon,5,12'),/conversions/i);
+  assert.throws(()=>analyze(schedule+'\nTotal: Ad schedules,,12,94,AED,35,1'),/repeated/i);
+});

@@ -27,39 +27,39 @@ a{color:#006651;font-weight:650}footer{margin:0 0 32px;border-top:1px solid #ccd
 </style>
 <header><div><strong><svg width="27" height="27" viewBox="0 0 27 27" aria-hidden="true"><rect width="27" height="27" rx="7" fill="#96e7c2"/><path d="M6 18l6-6 4 3 6-8m-6 0h6v6" fill="none" stroke="#143f3d" stroke-width="2.5"/></svg>Search Term Review</strong><span>Offline · Files stay on this device</span></div></header>
 <main>
-<div class="intro flex"><div><h1>Where did the spend go?</h1><p>Review Google Ads searches with spend and no recorded conversions.</p></div>
-<div class="flex"><button id="reset">Try demo</button><button class="primary" id="open">Open report</button><input type="file" hidden id="file" accept=".csv,.tsv,.txt"></div></div>
+<div class="intro flex"><div><h1>Where did the spend go?</h1><p>Open a Google Ads Search terms or Ad schedule CSV to review spend and conversions.</p></div>
+<div class="flex"><button id="reset">Search demo</button><button id="scheduleDemo">Schedule demo</button><button class="primary" id="open">Open report</button><input type="file" hidden id="file" accept=".csv,.tsv,.txt"></div></div>
 <noscript>Enable JavaScript to read reports locally.</noscript>
 <p role="alert" id="error" hidden></p>
 <div class="source" id="source"></div>
 <div class="grid">
 <article><small>Spend to review</small><b id="priority"></b><small id="flagged"></small></article>
-<article><small>Named term spend</small><b id="cost"></b><small id="named"></small></article>
-<article><small>Named term clicks</small><b id="clicks"></b><small>Across all named terms</small></article>
-<article><small>Recorded conversions</small><b id="conv"></b><small>Across all named terms</small></article>
+<article><small id="spendTitle">Named term spend</small><b id="cost"></b><small id="named"></small></article>
+<article><small id="clickTitle">Named term clicks</small><b id="clicks"></b><small id="clickText">Across all named terms</small></article>
+<article><small>Recorded conversions</small><b id="conv"></b><small id="convText">Across all named terms</small></article>
 </div>
 <div id="coverage"><div id="caption"></div><div id="bar"><div id="share"></div></div></div>
 <p id="notice" hidden></p>
 <details id="issues" hidden><summary>Check omitted records</summary><p>First 100 problems. Count nonempty CSV records from 1, including report titles and the header. A quoted multiline field counts as one record.</p><ul id="records"></ul></details>
 <section>
-<div class="flex" style="padding:18px 20px 0"><h2>Search terms</h2><button id="export">Export view ↓</button></div>
+<div class="flex" style="padding:18px 20px 0"><h2 id="tableTitle">Search terms</h2><button id="export">Export view ↓</button></div>
 <div class="controls">
-<label class="grow">Find a term or group<input id="query" type="search" placeholder="Search this report"></label>
+<label class="grow">Search this report<input id="query" type="search" placeholder="Type to filter"></label>
 <label>Status<select id="filter"><option value="">All terms</option><option>Review</option><option>Incomplete</option><option>Monitor</option><option>Converted</option><option>No activity</option></select></label>
 <label>Minimum spend<input type="number" min="0" step="any" id="limit" value="20"></label>
 </div>
-<div style="overflow:auto" tabindex="0" role="region" aria-label="Search term results">
-<table><thead><tr><th>Search term</th><th>Clicks</th><th>Cost</th><th>Conversions</th><th>Status</th></tr></thead><tbody id="body"></tbody></table></div>
+<div style="overflow:auto" tabindex="0" role="region" aria-label="Report results">
+<table><thead><tr><th id="dimension">Search term</th><th>Clicks</th><th>Cost</th><th>Conversions</th><th>Status</th></tr></thead><tbody id="body"></tbody></table></div>
 <div class="flex foot"><span id="count" aria-live="polite"></span><div><button id="prev">Previous</button> <button id="next">Next</button></div></div>
 </section>
 <details><summary>How to read the results and import your data</summary>
-<p>Choose an English Google Ads search terms CSV or TSV with Search term, Clicks, Cost and Conversions. Use decimal points and a single currency. The app combines identical terms within the same campaign and ad group when those columns are present.</p>
-<p>Incomplete groups have missing or invalid data. Correct the source and reimport to review those groups. Review means positive spend at or above your minimum with zero recorded conversions. The default 20 is an example in the report currency. Monitor means lower spend or clicks only. Converted includes fractional conversions. No activity means no spend, clicks or conversions.</p>
+<p>Choose an English Google Ads CSV or TSV with Clicks, Cost, Conversions and either Search term or Day &amp; time. Use decimal points and a single currency. The app combines matching terms or schedule slots within each campaign and ad group when those columns are present.</p>
+<p>Incomplete groups have missing or invalid data. Correct the source and reimport to review those groups. Review means positive spend at or above your minimum with zero recorded conversions. The minimum starts at 20 for searches and 0 for schedules in your report currency. A schedule slot with few clicks may need more data before you change bids. Monitor means lower spend or clicks only. Converted includes fractional conversions. No activity means no spend, clicks or conversions.</p>
 <p>Check intent, conversion delay and actual calls or messages before changing a campaign. A conversion may represent a click rather than a sale. The app never edits ads. Search and status filters affect the table and export only. Files downloaded to your computer may contain private data.</p>
 </details>
-<footer><strong>Search Term Review · 0.2.0</strong>
-<p>Did the demo match what you expected? <a rel="noreferrer noopener" target="_blank" href="https://github.com/jemshiddm/search-term-review/issues/new?title=Feedback%20on%20v0.2.0&amp;body=Use%20fictional%20examples%20only.%20GitHub%20issues%20are%20public.%0A%0ABrowser%3A%20%0ASteps%3A%20%0AExpected%3A%20%0AObserved%3A%20%0ASuggested%20change%3A%20">Share feedback on GitHub ↗</a></p>
+<footer><strong>Search Term Review · 0.3.0</strong>
+<p>Did the demo match what you expected? <a rel="noreferrer noopener" target="_blank" href="https://github.com/jemshiddm/search-term-review/issues/new?title=Feedback%20on%20v0.3.0&amp;body=Use%20fictional%20examples%20only.%20GitHub%20issues%20are%20public.%0A%0ABrowser%3A%20%0ASteps%3A%20%0AExpected%3A%20%0AObserved%3A%20%0ASuggested%20change%3A%20">Share feedback on GitHub ↗</a></p>
 <p>This opens a public issue form. No report data is attached. Use fictional examples and leave out names, screenshots and client reports.</p></footer>
 </main>
-<script src="review.js"></script><script src="app.js"></script>
+<script src="review.js?v=0.3.0"></script><script src="app.js?v=0.3.0"></script>
 </html>

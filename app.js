@@ -9,10 +9,19 @@ function display(text,name){
   data=Review.analyze(text);
   el('error').hidden=true;
   el('filter').value=el('query').value='';
-  el('limit').value='20';
-  show('source',name+'  ·  '+data.count+' rows combined into '+data.terms.length+' terms');
+  const schedule=data.kind==='schedule';
+  const dimension=schedule?'Day & time':'Search term';
+  const title=schedule?'Ad schedule':'Search terms';
+  const unit=schedule?'time slots':'term groups';
+  el('limit').value=schedule?'0':'20';
+  show('tableTitle',title);
+  show('dimension',dimension);
+  show('spendTitle',schedule?'Schedule spend':'Named term spend');
+  show('clickTitle',schedule?'Schedule clicks':'Named term clicks');
+  for(const id of ['clickText','convText']) show(id,schedule?'Across all time slots':'Across all named terms');
+  show('source',name+'  ·  '+title+'  ·  '+data.count+' rows');
   show('cost',money(data.spend));
-  show('named',data.terms.length+' term groups');
+  show('named',data.terms.length+' '+unit);
   show('clicks',fmt(data.clicks));
   show('conv',fmt(data.conv));
   const warnings=[];
@@ -28,18 +37,25 @@ function display(text,name){
     list.append(item);
   }
   if(!data.currency) warnings.push('Currency unspecified. Check that all costs use the same currency.');
-  if(!data.conv && data.clicks) warnings.push('No conversions recorded for named terms. Check tracking, recent clicks and actual enquiries before excluding anything.');
+  if(!data.conv && data.clicks) warnings.push('No conversions recorded in these rows. Check tracking, recent clicks and actual enquiries before excluding anything.');
   const mismatch=data.total!==null && Math.abs(data.total-data.spend)>0.01;
-  if(mismatch) warnings.push('Named spend differs from the report subtotal. Check for missing or segmented rows.');
+  if(mismatch) warnings.push('Calculated spend differs from the report subtotal. Check for missing or segmented rows.');
   show('notice',warnings.join(' ')); el('notice').hidden=!warnings.length;
-  const combined=data.spend+data.other;
-  el('bar').hidden=data.other===null || !combined || mismatch || !!data.skipped || !!incomplete;
-  el('bar').style.display=el('bar').hidden?'none':'flex';
-  const share=combined?100*data.spend/combined:0;
-  el('share').style.width=share+'%';
-  show('caption',data.other===null ? 'Other search term spend is unavailable in this file.' :
-    money(data.other)+' in other search terms is outside this review.'+
-    (el('bar').hidden?'':' Named terms cover '+share.toFixed(1)+'% of '+money(combined)+' combined spend.'));
+  if(schedule){
+    el('bar').hidden=true;
+    el('bar').style.display='none';
+    const cpa=data.conv>0?money(data.spend/data.conv):'Unavailable';
+    show('caption','Cost per conversion · '+cpa+'  |  Check lead quality and conversion delays before adjusting your schedule.');
+  }else{
+    const combined=data.spend+data.other;
+    el('bar').hidden=data.other===null || !combined || mismatch || !!data.skipped || !!incomplete;
+    el('bar').style.display=el('bar').hidden?'none':'flex';
+    const share=combined?100*data.spend/combined:0;
+    el('share').style.width=share+'%';
+    show('caption',data.other===null ? 'Other search term spend is unavailable in this file.' :
+      money(data.other)+' in other search terms is outside this review.'+
+      (el('bar').hidden?'':' Named terms cover '+share.toFixed(1)+'% of '+money(combined)+' combined spend.'));
+  }
   update();
 }
 function update(){
@@ -49,7 +65,7 @@ function update(){
   }
   const flagged=data.terms.filter(r=>Review.status(r,limit)==='Review');
   show('priority',money(flagged.reduce((s,r)=>s+r.cost,0)));
-  show('flagged',flagged.length+' groups at or above '+money(limit));
+  show('flagged',flagged.length+(data.kind==='schedule'?' time slots':' groups')+' with zero conversions');
   const q=el('query').value.trim().toLowerCase(),f=el('filter').value;
   view=data.terms.filter(r=>(!f || Review.status(r,limit)===f) &&
     [r.term,r.ad,r.campaign].some(v=>v.toLowerCase().includes(q)));
@@ -76,9 +92,9 @@ el('prev').onclick=()=>{page--;render();};
 el('next').onclick=()=>{page++;render();};
 for(const id of ['query','filter','limit']) el(id).oninput=update;
 el('export').onclick=()=>{
-  const blob=new Blob([Review.csv(view,limit,data.currency)],{type:'text/csv;charset=utf-8'});
+  const blob=new Blob([Review.csv(view,limit,data.currency,data.kind)],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='reviewed-terms.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  a.download=data.kind==='schedule'?'reviewed-schedule.csv':'reviewed-terms.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 el('open').onclick=()=>el('file').click();
 el('file').onchange=async()=>{
@@ -96,4 +112,5 @@ el('file').onchange=async()=>{
   }
 };
 el('reset').onclick=()=>{request++;display(Review.demo,'DEMO  /  Fictional data');};
+el('scheduleDemo').onclick=()=>{request++;display(Review.scheduleDemo,'DEMO  /  Fictional data');};
 el('reset').click();
