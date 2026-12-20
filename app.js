@@ -17,13 +17,23 @@ function display(text,name){
   show('conv',fmt(data.conv));
   const warnings=[];
   if(data.skipped) warnings.push(data.skipped+' invalid rows omitted. Verify the numbers before relying on totals.');
+  const incomplete=data.terms.filter(t=>t.incomplete).length;
+  if(incomplete) warnings.push(incomplete+' incomplete groups show partial totals and are excluded from Review.');
+  el('issues').hidden=!data.problems.length;
+  const list=el('records');
+  list.replaceChildren();
+  for(const problem of data.problems.slice(0,100)){
+    const item=document.createElement('li');
+    item.textContent='Record '+problem.record+' · '+problem.reason;
+    list.append(item);
+  }
   if(!data.currency) warnings.push('Currency unspecified. Check that all costs use the same currency.');
   if(!data.conv && data.clicks) warnings.push('No conversions recorded for named terms. Check tracking, recent clicks and actual enquiries before excluding anything.');
   const mismatch=data.total!==null && Math.abs(data.total-data.spend)>0.01;
   if(mismatch) warnings.push('Named spend differs from the report subtotal. Check for missing or segmented rows.');
   show('notice',warnings.join(' ')); el('notice').hidden=!warnings.length;
   const combined=data.spend+data.other;
-  el('bar').hidden=data.other===null || !combined || mismatch || !!data.skipped;
+  el('bar').hidden=data.other===null || !combined || mismatch || !!data.skipped || !!incomplete;
   el('bar').style.display=el('bar').hidden?'none':'flex';
   const share=combined?100*data.spend/combined:0;
   el('share').style.width=share+'%';

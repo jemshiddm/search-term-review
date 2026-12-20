@@ -63,7 +63,10 @@ Total: Account,,,35,235,3,AED`;
     }
     const groups=new Map(), codes=new Set();
     let total=null, other=null, skipped=0, summary=0, count=0;
-    for (const row of rows.slice(header+1)) {
+    const incomplete=new Set(), subtotals=new Set(), problems=[];
+    let missingCurrency=false;
+    for (let i=header+1;i<rows.length;i++) {
+      const row=rows[i], record=i+1;
       const get=k=>row[keys.indexOf(k)] || '';
       const term=get('search term'), campaign=get('campaign'), ad=get('ad group');
       const cost=number(get('cost')), clicks=number(get('clicks')), conv=number(get('conversions'));
@@ -71,30 +74,51 @@ Total: Account,,,35,235,3,AED`;
       if(currency && /^[A-Z]{3}$/.test(currency)) codes.add(currency);
       if(/^total\s*:/i.test(term)){
         summary++;
+        const key=term.toLowerCase().replace(/\s*:\s*/,': ');
+        if(['total: search terms','total: other search terms'].includes(key)){
+          if(subtotals.has(key)) throw Error('Repeated subtotals. Import a single unsegmented report.');
+          subtotals.add(key);
+        }
         if(Number.isFinite(cost)){
-          if(/^total:\s*other search terms$/i.test(term)) other=cost;
-          if(/^total:\s*search terms$/i.test(term)) total=cost;
+          if(key==='total: other search terms') other=cost;
+          if(key==='total: search terms') total=cost;
         }
         continue;
       }
-      if (!term || term==='--' || row.length!==keys.length || !Number.isSafeInteger(clicks) ||
-          !Number.isFinite(cost) || !Number.isFinite(conv) || (currency && !/^[A-Z]{3}$/.test(currency))) {
-        skipped++; continue;
-      }
-      count++;
       const id=JSON.stringify([term.toLowerCase(),campaign,ad]);
+      const bad=[];
+      if(!term || term==='--') bad.push('Search term');
+      if(row.length!==keys.length) bad.push('Column count');
+      if(!Number.isSafeInteger(clicks)) bad.push('Clicks');
+      if(!Number.isFinite(cost)) bad.push('Cost');
+      if(!Number.isFinite(conv)) bad.push('Conversions');
+      if(currency && !/^[A-Z]{3}$/.test(currency)) bad.push('Currency code');
+      if(bad.length){
+        problems.push({record,reason:bad.join(', ')});
+        incomplete.add(id);
+        skipped++;
+        continue;
+      }
+      if(!currency) missingCurrency=true;
+      if(get('status')==='Incomplete') incomplete.add(id);
+      count++;
       const g=groups.get(id) || {term,campaign,ad,cost:0,clicks:0,conv:0};
       g.cost=+(g.cost+cost).toFixed(8); g.clicks+=clicks; g.conv+=conv;
       groups.set(id,g);
     }
     if(codes.size>1) throw Error('Several currencies detected. Export one currency at a time.');
+    if(codes.size && missingCurrency) throw Error('Missing currency on one or more terms. Fill the currency codes or use one consistent export.');
+    for(const id of incomplete){
+      if(groups.has(id)) groups.get(id).incomplete=true;
+    }
     if(!count) throw Error('No valid search terms. Check the numbers, columns and decimal separator.');
     const terms=[...groups.values()].sort((a,b)=>b.cost-a.cost);
     const sum=k=>terms.reduce((a,r)=>a+r[k],0);
-    return {terms,skipped,count,summary,other,total,currency:[...codes][0]||'',
+    return {terms,problems,skipped,count,summary,other,total,currency:[...codes][0]||'',
       spend:sum('cost'),clicks:sum('clicks'),conv:sum('conv')};
   }
   function status(row,limit) {
+    if(row.incomplete) return 'Incomplete';
     if(row.conv>0) return 'Converted';
     if(row.cost>0 && row.cost>=limit) return 'Review';
     return row.cost>0 || row.clicks>0 ? 'Monitor' : 'No activity';

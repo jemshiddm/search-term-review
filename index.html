@@ -22,6 +22,8 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 th,td{padding:13px 20px;border-bottom:1px solid #e6ece8;white-space:nowrap}th{color:#536768;font-size:12px;background:#f5f8f6}td:first-child,th:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:170px}td small{display:block;font-size:12px}td span{display:inline-block;border-radius:20px;background:#eff2f3;font-size:12px;padding:4px 10px;font-weight:600}.Review{background:#fff0d4;color:#885707}.Converted{background:#d9f5e9;color:#075c44}.Monitor{background:#e9f1ff;color:#365583}
 details{margin-bottom:45px}summary{cursor:pointer;font-weight:600}details p{margin-top:10px}.foot{padding:13px 20px;font-size:13px;color:#536768}button:disabled{opacity:.4;cursor:default}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}article{padding:14px}.intro{padding-top:22px}th,td{padding:10px}.controls{padding:14px}header span{font-size:12px}.flex{gap:8px}}
+a{color:#006651;font-weight:650}footer{margin:0 0 32px;border-top:1px solid #ccd4cf;padding-top:16px}footer p{font-size:14px;margin-top:6px}
+.Incomplete{color:#90294a;background:#fbe9ed}#issues{margin:10px 0 16px}#records{max-height:180px;overflow:auto}
 </style>
 <header><div><strong><svg width="27" height="27" viewBox="0 0 27 27" aria-hidden="true"><rect width="27" height="27" rx="7" fill="#96e7c2"/><path d="M6 18l6-6 4 3 6-8m-6 0h6v6" fill="none" stroke="#143f3d" stroke-width="2.5"/></svg>Search Term Review</strong><span>Offline · Files stay on this device</span></div></header>
 <main>
@@ -38,11 +40,12 @@ details{margin-bottom:45px}summary{cursor:pointer;font-weight:600}details p{marg
 </div>
 <div id="coverage"><div id="caption"></div><div id="bar"><div id="share"></div></div></div>
 <p id="notice" hidden></p>
+<details id="issues" hidden><summary>Check omitted records</summary><p>First 100 problems. Count nonempty CSV records from 1, including report titles and the header. A quoted multiline field counts as one record.</p><ul id="records"></ul></details>
 <section>
 <div class="flex" style="padding:18px 20px 0"><h2>Search terms</h2><button id="export">Export view ↓</button></div>
 <div class="controls">
 <label class="grow">Find a term or group<input id="query" type="search" placeholder="Search this report"></label>
-<label>Status<select id="filter"><option value="">All terms</option><option>Review</option><option>Monitor</option><option>Converted</option><option>No activity</option></select></label>
+<label>Status<select id="filter"><option value="">All terms</option><option>Review</option><option>Incomplete</option><option>Monitor</option><option>Converted</option><option>No activity</option></select></label>
 <label>Minimum spend<input type="number" min="0" step="any" id="limit" value="20"></label>
 </div>
 <div style="overflow:auto" tabindex="0" role="region" aria-label="Search term results">
@@ -51,9 +54,12 @@ details{margin-bottom:45px}summary{cursor:pointer;font-weight:600}details p{marg
 </section>
 <details><summary>How to read the results and import your data</summary>
 <p>Choose an English Google Ads search terms CSV or TSV with Search term, Clicks, Cost and Conversions. Use decimal points and a single currency. The app combines identical terms within the same campaign and ad group when those columns are present.</p>
-<p>Review means positive spend at or above your minimum with zero recorded conversions. The default 20 is an example in the report currency. Monitor means lower spend or clicks only. Converted includes fractional conversions. No activity means no spend, clicks or conversions.</p>
+<p>Incomplete groups have missing or invalid data. Correct the source and reimport to review those groups. Review means positive spend at or above your minimum with zero recorded conversions. The default 20 is an example in the report currency. Monitor means lower spend or clicks only. Converted includes fractional conversions. No activity means no spend, clicks or conversions.</p>
 <p>Check intent, conversion delay and actual calls or messages before changing a campaign. A conversion may represent a click rather than a sale. The app never edits ads. Search and status filters affect the table and export only. Files downloaded to your computer may contain private data.</p>
 </details>
+<footer><strong>Search Term Review · 0.2.0</strong>
+<p>Did the demo match what you expected? <a rel="noreferrer noopener" target="_blank" href="https://github.com/jemshiddm/search-term-review/issues/new?title=Feedback%20on%20v0.2.0&amp;body=Use%20fictional%20examples%20only.%20GitHub%20issues%20are%20public.%0A%0ABrowser%3A%20%0ASteps%3A%20%0AExpected%3A%20%0AObserved%3A%20%0ASuggested%20change%3A%20">Share feedback on GitHub ↗</a></p>
+<p>This opens a public issue form. No report data is attached. Use fictional examples and leave out names, screenshots and client reports.</p></footer>
 </main>
 <script src="review.js"></script><script src="app.js"></script>
 </html>

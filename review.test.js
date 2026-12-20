@@ -35,3 +35,21 @@ test('spreadsheet formula prefix is escaped in export',()=>{
   const out=csv(d.terms,20,'AED');
   assert.ok(out.includes("'=1+2"));assert.equal(analyze(out).spend,1234.5);
 });
+test('a missing conversion count cannot leave a duplicate group marked Review',()=>{
+  const d=analyze(header+'repair,2,36,0\nRepair,1,10,--\ninstall,2,24,0');
+  assert.equal(d.skipped,1);
+  assert.equal(status(d.terms[0],20),'Incomplete');
+  assert.equal(status(d.terms[1],20),'Review');
+  assert.equal(d.problems[0].record,3);
+  assert.match(d.problems[0].reason,/Conversions/);
+});
+test('repeated summary sections cannot silently overwrite hidden spend',()=>{
+  assert.throws(()=>analyze(demo+'\nTotal: Other search terms,,,2,7,0,AED'),/repeated/i);
+});
+test('a missing currency cannot be silently assigned the other rows currency',()=>{
+  assert.throws(()=>analyze(demo.replace('65,2,AED','65,2,')),/missing currency/i);
+});
+test('a partial export retains its warning when reimported',()=>{
+  const d=analyze(header+'repair,2,36,0\nrepair,1,10,--');
+  assert.equal(status(analyze(csv(d.terms,20,'AED')).terms[0],20),'Incomplete');
+});

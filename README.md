@@ -30,3 +30,21 @@ To report an issue, include the browser, a tiny fictional CSV, the expected outc
 The parser, grouping rules and CSV export live in review.js. The browser interface is in index.html and app.js. Suggested contributions include additional language headers and support for decimal-comma exports with explicit locale selection.
 
 Independent project. No affiliation with Google. MIT license.
+
+## Changes in 0.2.0
+
+- A search term group with valid and invalid rows for the same campaign and ad group now displays **Incomplete**. Its partial figures remain in the totals for valid rows, but the group is kept out of Review. This warning survives a round trip through the exported CSV. Correct the original file and import again. The warning depends on matching group keys, so verify all omitted rows before acting.
+- Open **Check omitted records** to see the first 100 record numbers and problem fields. Rows with no usable figures are omitted entirely.
+- The importer rejects repeated named or other search term subtotals. If currency codes are provided, all usable terms must have one consistent code.
+
+## Try a feedback task
+
+Open the fictional demo and find which search term has AED 45 in combined spend. Try exporting just that term. If anything is unclear, [open a public issue](https://github.com/jemshiddm/search-term-review/issues/new) with the following details.
+
+    Version and browser
+    What I tried
+    What I expected
+    What happened
+    One change that would help
+
+Use the built-in demo or made-up values. Keep real queries, account details, exports, email addresses and screenshots of private reports out of public issues.
