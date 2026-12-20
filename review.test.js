@@ -119,3 +119,82 @@ test('diagnose empty files, archives and campaign reports explicitly',()=>{
   assert.throws(()=>decode(Uint8Array.from([80,75,3,4])), /ZIP|spreadsheet/);
   assert.throws(()=>analyze('Campaign,Clicks,Cost,Conversions\nA,1,4,0'),/Campaign.*Day & time/i);
 });
+
+// Exercise paste handlers without requiring the OS clipboard or any client report.
+function page(readText){
+  const fs=require('node:fs'), vm=require('node:vm'), path=require('node:path');
+  const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
+  class Control {
+    constructor(){this.value='';this.style={};this.children=[];}
+    focus(){}
+    setAttribute(k,v){this[k]=v;}
+    get valueAsNumber(){return Number(this.value);}
+    click(){if(!this.disabled)return this.onclick();}
+    append(child){this.children.push(child);}
+    insertRow(){const row=new Control();this.append(row);return row;}
+    insertCell(){return this.insertRow();}
+    replaceChildren(){this.children=[];}
+  }
+  const nodes={};
+  for(const m of read('index.html').matchAll(/ id="([^"]+)"/g))nodes[m[1]]=new Control();
+  const document={getElementById:id=>nodes[id],createElement:()=>new Control()};
+  vm.runInNewContext(read('review.js')+'\n'+read('app.js'),{
+    document,navigator:{clipboard:{readText}},TextDecoder,Blob
+  });
+  return nodes;
+}
+test('explicit paste confirms an identical demo import and clears the box',async()=>{
+  let reads=0;
+  const ui=page(async()=>{reads++;return demo;});
+  ui.pasteToggle.click();
+  assert.equal(reads,0);
+  assert.equal(ui.results.hidden,true);
+  assert.equal(ui.loadPaste.disabled,true);
+  await ui.readClipboard.click();
+  assert.equal(reads,1);
+  assert.equal(ui.pasted.value,demo);
+  assert.equal(ui.loadPaste.disabled,false);
+  ui.loadPaste.click();
+  assert.match(ui.receipt.textContent,/8 data rows, 7 term groups/);
+  assert.match(ui.receipt.textContent,/match the fictional demo/);
+  assert.equal(ui.results.hidden,false);
+  assert.equal(ui.pasted.value,'');
+});
+test('denied clipboard access leaves manual paste available',async()=>{
+  const ui=page(async()=>{throw Error('denied');});
+  ui.pasteToggle.click();
+  await ui.readClipboard.click();
+  assert.match(ui.pasteHint.textContent,/Ctrl\+V/);
+  ui.pasted.value=schedule;
+  ui.pasted.oninput();
+  ui.loadPaste.click();
+  assert.equal(ui.tableTitle.textContent,'Ad schedule');
+  assert.equal(ui.cost.textContent,'AED 35.00');
+  assert.doesNotMatch(ui.receipt.textContent,/fictional demo/);
+});
+test('cancelling a pending clipboard request leaves the original report intact',async()=>{
+  let finish;
+  const ui=page(()=>new Promise(resolve=>{finish=resolve;}));
+  ui.pasteToggle.click();
+  const pending=ui.readClipboard.click();
+  ui.cancelPaste.click();
+  finish(schedule);
+  await pending;
+  assert.equal(ui.pasted.value,'');
+  assert.equal(ui.results.hidden,false);
+  assert.equal(ui.cost.textContent,'AED 207.00');
+});
+test('empty clipboard, file paste and normal text use separate paths',async()=>{
+  const ui=page(async()=>'');
+  ui.pasteToggle.click();
+  await ui.readClipboard.click();
+  assert.match(ui.pasteHint.textContent,/No text/);
+  assert.equal(ui.loadPaste.disabled,true);
+  ui.pasted.onpaste({clipboardData:{getData:()=>schedule},preventDefault:()=>assert.fail()});
+  const file={name:'example.csv',size:schedule.length,arrayBuffer:async()=>Buffer.from(schedule)};
+  ui.pasted.onpaste({clipboardData:{getData:()=>'',files:[file]},preventDefault(){}});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(ui.pasted.value,schedule);
+  ui.loadPaste.click();
+  assert.equal(ui.cost.textContent,'AED 35.00');
+});

@@ -31,11 +31,17 @@ The parser, grouping rules and CSV export live in review.js. The browser interfa
 
 Independent project. No affiliation with Google. MIT license.
 
+## Pasting in 0.3.2
+
+Select **Paste table**, then paste copied cells with Ctrl+V or ⌘V. **Paste from clipboard** requests clipboard access only when selected and replaces the text in the box. If permission is unavailable, use the keyboard shortcut, right-click and paste, or drop one CSV in the box.
+
+Check the received line count and select **Import table**. The confirmation gives the accepted row and group counts. Pasting the fictional example reproduces the demo totals. Cancel discards the paste and restores the previous report.
+
 ## Import troubleshooting in 0.3.1
 
 Use **Open report** for CSV and TSV files. The importer recognizes invisible formatting marks in headings, several Day & time labels, UTF-16 files without a byte order mark and single-column re-exports that wrap each record in quotes.
 
-If a file fails, choose **Paste table**. Copy the header and data cells from your spreadsheet, paste them into the box and choose **Import table**. Confirm the source line changes to Pasted table. A failed import leaves the previous results visible with a warning. If Google Ads exported an archive, extract the report first.
+If a file fails, choose **Paste table**. Copy the header and data cells from your spreadsheet, paste them into the box and choose **Import table**. Confirm the source line changes to Pasted table. A failed import opens the paste panel with an explanation. If Google Ads exported an archive, extract the report first.
 
 ## Ad schedules in 0.3.0
 

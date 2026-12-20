@@ -25,6 +25,12 @@ details{margin-bottom:45px}summary{cursor:pointer;font-weight:600}details p{marg
 a{color:#006651;font-weight:650}footer{margin:0 0 32px;border-top:1px solid #ccd4cf;padding-top:16px}footer p{font-size:14px;margin-top:6px}
 .Incomplete{color:#90294a;background:#fbe9ed}#issues{margin:10px 0 16px}#records{max-height:180px;overflow:auto}
 #pastePanel{padding:16px;margin:12px 0}#pastePanel textarea{width:100%;padding:12px;border:1px solid #afc6bf;border-radius:8px;margin:10px 0;font:14px/1.5 monospace;resize:vertical}#pastePanel label{font-weight:650}#error{overflow-wrap:anywhere}
+#pastePanel{padding:clamp(14px,3vw,26px)}#pastePanel label{font-size:18px}#pastePanel p{margin-top:6px}
+#pastePanel textarea{resize:vertical;min-height:120px;display:block}#pastePanel textarea:focus{outline:2px solid #067660;outline-offset:1px}
+#pasteHint{font-size:14px;color:#27534a;margin:8px 0 16px;overflow-wrap:anywhere}
+#receipt{border:1px solid #a0d6be;color:#124c3d;background:#e2f5ec;padding:13px 16px;border-radius:10px;margin-bottom:14px;overflow-wrap:anywhere}
+#receipt:focus{outline:none}#pastePanel .flex{justify-content:flex-start}#pastePanel #cancelPaste{margin-left:auto}
+#pastePanel .drop{background:#effbf6;border-color:#067660}
 </style>
 <header><div><strong><svg width="27" height="27" viewBox="0 0 27 27" aria-hidden="true"><rect width="27" height="27" rx="7" fill="#96e7c2"/><path d="M6 18l6-6 4 3 6-8m-6 0h6v6" fill="none" stroke="#143f3d" stroke-width="2.5"/></svg>Search Term Review</strong><span>Offline · Files stay on this device</span></div></header>
 <main>
@@ -33,11 +39,16 @@ a{color:#006651;font-weight:650}footer{margin:0 0 32px;border-top:1px solid #ccd
 <noscript>Enable JavaScript to read reports locally.</noscript>
 <p role="alert" id="error" hidden></p>
 <section id="pastePanel" hidden>
-<label for="pasted">Paste your report from Excel or Google Sheets</label>
-<p>Copy the column headings and data rows together. Include Day &amp; time or Search term, plus Clicks, Cost and Conversions. Your data stays in this browser.</p>
-<textarea id="pasted" rows="5" spellcheck="false" autocomplete="off" placeholder="Paste your table here"></textarea>
-<div class="flex"><button class="primary" id="loadPaste">Import table</button><button id="cancelPaste">Cancel</button></div>
+<label for="pasted">Paste a Google Ads report</label>
+<p>In Excel or Google Sheets, select the headings and data rows, then press <b>Ctrl+C</b>. Click below and press <b>Ctrl+V</b>, or use the clipboard button.</p>
+<p>Include Day &amp; time or Search term, plus Clicks, Cost and Conversions. You can also drop a CSV file in the box.</p>
+<textarea id="pasted" rows="6" spellcheck="false" autocomplete="off" aria-describedby="pasteHint" placeholder="Click here and press Ctrl+V (⌘V on Mac)"></textarea>
+<div id="pasteHint" role="status" aria-live="polite"></div>
+<div class="flex"><button id="readClipboard">Paste from clipboard</button><button class="primary" id="loadPaste" disabled>Import table</button><button id="cancelPaste">Cancel</button></div>
+<p><small>Clipboard access is requested only when you choose Paste from clipboard. Your report stays on this device.</small></p>
 </section>
+<div id="results">
+<div id="receipt" role="status" tabindex="-1" hidden></div>
 <div class="source" id="source"></div>
 <div class="grid">
 <article><small>Spend to review</small><b id="priority"></b><small id="flagged"></small></article>
@@ -59,14 +70,15 @@ a{color:#006651;font-weight:650}footer{margin:0 0 32px;border-top:1px solid #ccd
 <table><thead><tr><th id="dimension">Search term</th><th>Clicks</th><th>Cost</th><th>Conversions</th><th>Status</th></tr></thead><tbody id="body"></tbody></table></div>
 <div class="flex foot"><span id="count" aria-live="polite"></span><div><button id="prev">Previous</button> <button id="next">Next</button></div></div>
 </section>
+</div>
 <details><summary>How to read the results and import your data</summary>
 <p>Choose an English Google Ads CSV or TSV with Clicks, Cost, Conversions and either Search term or Day &amp; time. Use decimal points and a single currency. The app combines matching terms or schedule slots within each campaign and ad group when those columns are present.</p>
 <p>Incomplete groups have missing or invalid data. Correct the source and reimport to review those groups. Review means positive spend at or above your minimum with zero recorded conversions. The minimum starts at 20 for searches and 0 for schedules in your report currency. A schedule slot with few clicks may need more data before you change bids. Monitor means lower spend or clicks only. Converted includes fractional conversions. No activity means no spend, clicks or conversions.</p>
 <p>Check intent, conversion delay and actual calls or messages before changing a campaign. A conversion may represent a click rather than a sale. The app never edits ads. Search and status filters affect the table and export only. Files downloaded to your computer may contain private data.</p>
 </details>
-<footer><strong>Search Term Review · 0.3.1</strong>
-<p>Did the demo match what you expected? <a rel="noreferrer noopener" target="_blank" href="https://github.com/jemshiddm/search-term-review/issues/new?title=Feedback%20on%20v0.3.1&amp;body=Use%20fictional%20examples%20only.%20GitHub%20issues%20are%20public.%0A%0ABrowser%3A%20%0ASteps%3A%20%0AExpected%3A%20%0AObserved%3A%20%0ASuggested%20change%3A%20">Share feedback on GitHub ↗</a></p>
+<footer><strong>Search Term Review · 0.3.2</strong>
+<p>Did the demo match what you expected? <a rel="noreferrer noopener" target="_blank" href="https://github.com/jemshiddm/search-term-review/issues/new?title=Feedback%20on%20v0.3.2&amp;body=Use%20fictional%20examples%20only.%20GitHub%20issues%20are%20public.%0A%0ABrowser%3A%20%0ASteps%3A%20%0AExpected%3A%20%0AObserved%3A%20%0ASuggested%20change%3A%20">Share feedback on GitHub ↗</a></p>
 <p>This opens a public issue form. No report data is attached. Use fictional examples and leave out names, screenshots and client reports.</p></footer>
 </main>
-<script src="review.js?v=0.3.1"></script><script src="app.js?v=0.3.1"></script>
+<script src="review.js?v=0.3.2"></script><script src="app.js?v=0.3.2"></script>
 </html>
